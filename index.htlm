@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sure Bet CDM 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800;900&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--card:#0e1220;--card2:#131929;--border:#1a2035;
+  --green:#00e090;--gdim:rgba(0,224,144,.13);--gbright:rgba(0,224,144,.3);
+  --red:#ff4e4e;--rdim:rgba(255,78,78,.1);
+  --yellow:#ffc947;--white:#dde2f0;--muted:#4e5a7a;
+  --wina:#e2001a;--betc:#005eb8;--uni:#007a3d;--pmu:#1a1464;--b365:#027b5b;
+}
+body{background:var(--bg);color:var(--white);font-family:'Barlow',sans-serif;min-height:100vh;padding-bottom:5rem}
+
+/* NAV */
+.nav{background:var(--card);border-bottom:1px solid var(--border);padding:.85rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99;gap:.5rem;flex-wrap:wrap}
+.nav-logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.45rem}
+.nav-logo em{color:var(--green);font-style:normal}
+.nav-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.status-pill{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--muted);
+  background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:.25rem .6rem}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.status-dot.live{background:var(--green);animation:blink 1.8s infinite}
+.status-dot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.refresh-btn{display:flex;align-items:center;gap:.35rem;background:var(--gdim);
+  border:1px solid var(--gbright);color:var(--green);border-radius:8px;
+  padding:.38rem .8rem;font-family:'Barlow',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:background .15s}
+.refresh-btn:hover{background:rgba(0,224,144,.22)}
+.refresh-btn:disabled{opacity:.4;cursor:default}
+.spin{display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MISE */
+.mise-wrap{margin:.75rem .8rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem}
+.mise-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:.35rem}
+.mise-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.mise-field{background:var(--bg);border:2px solid var(--green);border-radius:10px;
+  color:var(--green);font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;
+  width:115px;padding:.2rem .55rem;text-align:center;outline:none}
+.mise-sym{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:900;color:var(--green)}
+.presets{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.55rem}
+.pre{background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted);
+  font-size:.78rem;font-weight:700;padding:.22rem .6rem;cursor:pointer;transition:all .12s}
+.pre:hover,.pre.on{border-color:var(--green);color:var(--green);background:var(--gdim)}
+.auto-lbl{font-size:.7rem;color:var(--muted);margin-left:auto;text-align:right;line-height:1.7}
+.auto-lbl strong{color:var(--yellow)}
+
+/* countdown */
+.countdown{font-size:.68rem;color:var(--muted);text-align:center;padding:.3rem 0 0}
+.countdown span{color:var(--yellow);font-weight:700}
+
+/* section */
+.sec-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);
+  padding:.85rem .9rem .3rem;font-weight:700}
+
+/* CARD */
+.mcard{margin:.4rem .75rem;border-radius:14px;border:2px solid var(--border);overflow:hidden;transition:border-color .3s,opacity .3s}
+.mcard.ok{border-color:rgba(0,224,144,.5)}
+.mcard.nok{border-color:var(--border);opacity:.8}
+.mcard.loading{opacity:.5}
+.mbar{height:3px;background:var(--border)}
+.mbar-fill{height:100%;transition:width .5s,background .5s}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:.7rem .9rem;background:var(--card);gap:.5rem}
+.mteams{font-size:.98rem;font-weight:700;line-height:1.2}
+.mtime{font-size:.68rem;color:var(--muted);margin-top:.1rem}
+.mtag{font-family:'Barlow Condensed',sans-serif;font-size:.92rem;font-weight:800;
+  padding:.28rem .7rem;border-radius:8px;white-space:nowrap;flex-shrink:0}
+.mtag.ok{background:var(--gdim);color:var(--green);border:1px solid var(--gbright)}
+.mtag.nok{background:var(--rdim);color:var(--red);border:1px solid rgba(255,78,78,.2)}
+.mtag.load{background:rgba(255,201,71,.1);color:var(--yellow);border:1px solid rgba(255,201,71,.2)}
+
+.mbody{background:var(--card2)}
+.mcols{display:grid;grid-template-columns:1fr 1fr}
+.mcol{padding:.8rem .9rem}
+.mcol+.mcol{border-left:1px solid var(--border)}
+.col-lbl{font-size:.68rem;color:var(--muted);margin-bottom:.2rem}
+.col-team{font-size:.88rem;font-weight:700;margin-bottom:.38rem}
+
+/* badge site */
+.sbadge{display:inline-flex;align-items:center;gap:.28rem;border-radius:6px;
+  padding:.22rem .55rem;font-size:.72rem;font-weight:700;color:#fff;margin-bottom:.38rem}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
+.sw{background:var(--wina)}.sb{background:var(--betc)}.su{background:var(--uni)}.sp{background:var(--pmu)}.s3{background:var(--b365)}.sX{background:var(--muted)}
+
+/* cote */
+.cote-row{display:flex;align-items:baseline;gap:.3rem;margin-bottom:.3rem}
+.cote-lbl{font-size:.68rem;color:var(--muted)}
+.cote-inp{background:transparent;border:none;border-bottom:2px solid rgba(255,201,71,.35);
+  color:var(--yellow);font-family:'Barlow Condensed',sans-serif;
+  font-size:1.55rem;font-weight:900;width:70px;text-align:center;outline:none;padding:0}
+.cote-inp:focus{border-bottom-color:var(--yellow)}
+.cote-src{font-size:.6rem;color:var(--muted);margin-left:.2rem}
+.mise-res{font-size:.78rem;color:var(--muted)}
+.mise-res strong{color:var(--white);font-size:.93rem}
+
+/* pied */
+.mfoot{display:flex;align-items:center;justify-content:space-between;
+  padding:.6rem .9rem;border-top:1px solid var(--border);gap:.5rem}
+.mfoot-left{font-size:.73rem;color:var(--muted);line-height:1.5}
+.gain-val{font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;font-weight:800;white-space:nowrap}
+.gain-val.ok{color:var(--green)}.gain-val.nok{color:var(--muted)}.gain-val.load{color:var(--yellow)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.6rem 1.1rem;font-size:.8rem;color:var(--white);z-index:200;
+  opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* NOTE */
+.note{margin:.8rem .75rem 0;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:.85rem 1rem;font-size:.73rem;color:var(--muted);line-height:1.75}
+.note strong{color:var(--white)}
+
+/* SKELETON */
+.skel{background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;height:14px;margin:.3rem 0}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div>
+    <div class="nav-logo">Sure<em>Bet</em> <span style="color:var(--muted);font-size:.9rem;font-weight:400">CDM 2026</span></div>
+  </div>
+  <div class="nav-right">
+    <div class="status-pill">
+      <span class="status-dot" id="sdot"></span>
+      <span id="slbl">Chargement…</span>
+    </div>
+    <button class="refresh-btn" id="refBtn" onclick="fetchOdds()">
+      <span id="refIco">↻</span> Actualiser
+    </button>
+  </div>
+</div>
+
+<!-- MISE -->
+<div class="mise-wrap">
+  <div class="mise-lbl">Ta mise totale</div>
+  <div class="mise-row">
+    <div>
+      <div style="display:flex;align-items:center;gap:.4rem">
+        <input class="mise-field" id="mise" type="number" value="100" min="1" step="10" oninput="recalcAll()">
+        <span class="mise-sym">€</span>
+      </div>
+      <div class="presets">
+        <button class="pre" onclick="setMise(20)">20€</button>
+        <button class="pre" onclick="setMise(50)">50€</button>
+        <button class="pre on" onclick="setMise(100)">100€</button>
+        <button class="pre" onclick="setMise(200)">200€</button>
+        <button class="pre" onclick="setMise(500)">500€</button>
+      </div>
+    </div>
+    <div class="auto-lbl">
+      Cotes récupérées <strong>automatiquement</strong><br>
+      via The Odds API · Unibet, Bet365…<br>
+      <strong>Modifie les cotes jaunes</strong> si tu vois mieux
+    </div>
+  </div>
+  <div class="countdown" id="countdown"></div>
+</div>
+
+<div id="app"><div class="sec-lbl">Chargement des matchs…</div></div>
+
+<div class="note">
+  <strong>📖 Comment lire :</strong> Chaque carte montre sur quel site miser pour chaque équipe et combien. Si ✅ s'affiche, tu gagnes quoi qu'il arrive en plaçant les deux mises.<br>
+  <strong>✏️ Cotes modifiables :</strong> Tape sur le chiffre jaune pour entrer une cote que tu vois sur Winamax ou Betclic.<br>
+  <strong>⚠️ Marché à chercher :</strong> "Vainqueur du match" ou "Qualification" (inclut prolongations + tirs au but), pas le 1N2 classique.
+</div>
+< truncated lines 178-287 >
+  const ok  = arb < 100;
+  return {
+    arb, ok,
+    mA:   ok ? mise / (arb/100 * cA) : null,
+    mB:   ok ? mise / (arb/100 * cB) : null,
+    gain: ok ? mise * (100/arb - 1) : null,
+    pct:  ok ? ((100/arb-1)*100).toFixed(2) : null,
+  };
+}
+
+function barStyle(arb, ok) {
+  if (!ok) return 'width:0';
+  const w = Math.min(100, Math.max(0, (110-arb)/15*100));
+  const c = arb < 97 ? '#00e090' : arb < 100 ? '#ffc947' : '#ff4e4e';
+  return `width:${w}%;background:${c}`;
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────
+function render() {
+  if (!matchData.length) {
+    document.getElementById('app').innerHTML =
+      '<div class="sec-lbl" style="color:var(--red)">Aucun match trouvé. Vérifie ta clé API ou la connexion.</div>';
+    return;
+  }
+
+  // Trier par date
+  const sorted = [...matchData].sort((a,b) => new Date(a.commence_time) - new Date(b.commence_time));
+
+  // Grouper par jour
+  const groups = {};
+  sorted.forEach(g => {
+    const d = new Date(g.commence_time);
+    const key = d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(g);
+  });
+
+  let html = '';
+  for (const [day, games] of Object.entries(groups)) {
+    html += `<div class="sec-lbl">⚽ ${day}</div>`;
+    games.forEach(g => { html += cardHTML(g); });
+  }
+  document.getElementById('app').innerHTML = html;
+  recalcAll();
+  startCountdown();
+}
+
+function cardHTML(game) {
+  const id = game.id;
+  const { bestHome, bestAway } = bestOdds(game);
+  const ov = overrides[id] || {};
+
+  const cA = ov.cA ?? bestHome.odds ?? 2.00;
+  const cB = ov.cB ?? bestAway.odds ?? 2.00;
+  const sA = bestHome.bk || 'unibet';
+  const sB = bestAway.bk || 'bet365';
+
+  const { arb, ok, mA, mB, gain, pct } = calcMises(getMise(), cA, cB);
+  const bkA = BOOKMAKERS[sA] || { label: sA, cls:'sX' };
+  const bkB = BOOKMAKERS[sB] || { label: sB, cls:'sX' };
+  const d = new Date(game.commence_time);
+  const time = d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const srcA = ov.cA ? '✏️' : bkA.label;
+  const srcB = ov.cB ? '✏️' : bkB.label;
+
+  return `
+  <div class="mcard ${ok?'ok':'nok'}" id="card-${id}">
+    <div class="mbar"><div class="mbar-fill" id="bar-${id}" style="${barStyle(arb,ok)}"></div></div>
+    <div class="mhead">
+      <div>
+        <div class="mteams">${game.home_team} vs ${game.away_team}</div>
+        <div class="mtime">⏰ ${time}</div>
+      </div>
+      <div class="mtag ${ok?'ok':'nok'}" id="tag-${id}">
+        ${ok ? `✅ +${pct}%` : `❌ ${fmt(arb)}%`}
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="mcols">
+        <div class="mcol">
+          <div class="col-lbl">Mise sur la qualification de</div>
+          <div class="col-team">${game.home_team}</div>
+          <div class="sbadge ${bkA.cls}"><span class="sdot"></span>${bkA.label}</div>
+          <div class="cote-row">
+            <span class="cote-lbl">Cote</span>
+            <input class="cote-inp" id="cA-${id}" type="number" value="${cA.toFixed(2)}"
+                   step="0.01" min="1.01" oninput="overrideCote('${id}','A',this.value)">
+            <span class="cote-src">${srcA}</span>
+          </div>
+          <div class="mise-res">Mise : <strong id="mA-${id}">${ok&&mA?fmte(mA):'—'}</strong></div>
+        </div>
+        <div class="mcol">
+          <div class="col-lbl">Mise sur la qualification de</div>
+          <div class="col-team">${game.away_team}</div>
+          <div class="sbadge ${bkB.cls}"><span class="sdot"></span>${bkB.label}</div>
+          <div class="cote-row">
+            <span class="cote-lbl">Cote</span>
+            <input class="cote-inp" id="cB-${id}" type="number" value="${cB.toFixed(2)}"
+                   step="0.01" min="1.01" oninput="overrideCote('${id}','B',this.value)">
+            <span class="cote-src">${srcB}</span>
+          </div>
+          <div class="mise-res">Mise : <strong id="mB-${id}">${ok&&mB?fmte(mB):'—'}</strong></div>
+        </div>
+      </div>
+      <div class="mfoot">
+        <div class="mfoot-left">
+          Gain net garanti quoi qu'il arrive<br>
+          <span style="font-size:.65rem">Indice : <span id="arb-${id}">${fmt(arb)}</span>% · sous 100% = sure bet</span>
+        </div>
+        <div class="gain-val ${ok?'ok':'nok'}" id="gain-${id}">
+          ${ok ? '+'+fmte(gain) : 'Pas de sure bet'}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── PATCH (mise à jour partielle sans re-render) ────────────────────────
+function patchCard(id) {
+  const inp = document.getElementById(`cA-${id}`);
+  if (!inp) return;
+  const cA = parseFloat(inp.value) || 2;
+  const cB = parseFloat(document.getElementById(`cB-${id}`)?.value) || 2;
+  const { arb, ok, mA, mB, gain, pct } = calcMises(getMise(), cA, cB);
+
+  const card = document.getElementById(`card-${id}`);
+  if (card) card.className = `mcard ${ok?'ok':'nok'}`;
+  const bar = document.getElementById(`bar-${id}`);
+  if (bar) bar.style.cssText = barStyle(arb, ok);
+  const tag = document.getElementById(`tag-${id}`);
+  if (tag) { tag.className=`mtag ${ok?'ok':'nok'}`; tag.textContent=ok?`✅ +${pct}%`:`❌ ${fmt(arb)}%`; }
+  const arbEl = document.getElementById(`arb-${id}`);
+  if (arbEl) arbEl.textContent = fmt(arb);
+  const mAEl = document.getElementById(`mA-${id}`);
+  if (mAEl) mAEl.textContent = ok&&mA?fmte(mA):'—';
+  const mBEl = document.getElementById(`mB-${id}`);
+  if (mBEl) mBEl.textContent = ok&&mB?fmte(mB):'—';
+  const gainEl = document.getElementById(`gain-${id}`);
+  if (gainEl) { gainEl.className=`gain-val ${ok?'ok':'nok'}`; gainEl.textContent=ok?'+'+fmte(gain):'Pas de sure bet'; }
+}
+
+function overrideCote(id, side, val) {
+  const v = parseFloat(val);
+  if (!isNaN(v) && v > 1.01) {
+    if (!overrides[id]) overrides[id] = {};
+    if (side==='A') overrides[id].cA = v;
+    else overrides[id].cB = v;
+    // Marque la source comme manuelle
+    const src = document.querySelector(`#card-${id} .mcol:${side==='A'?'first':'last'}-child .cote-src`);
+    if (src) src.textContent = '✏️ manuel';
+    patchCard(id);
+  }
+}
+
+function recalcAll() {
+  matchData.forEach(g => patchCard(g.id));
+  document.querySelectorAll('.pre').forEach(b => {
+    b.classList.toggle('on', parseInt(b.textContent) === getMise());
+  });
+}
+
+function setMise(v) { document.getElementById('mise').value=v; recalcAll(); }
+
+// ── TOAST ──────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────
+fetchOdds();
+</script>
+</body>
+</html>
